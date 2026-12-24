@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2b46">
+<title>امتحان الإشارات — تدريب</title>
+<style>
+:root{
+  --bg:#eef2f7; --card:#ffffff; --ink:#12263a; --muted:#5b6b7c;
+  --line:#dbe3ec; --brand:#0f2b46; --accent:#0b6bcb; --ok:#137a4a; --bad:#c02626; --warn:#c47c00;
+  --r:16px; --shadow:0 6px 20px rgba(18,38,58,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  font-size:17px; line-height:1.65; -webkit-text-size-adjust:100%;
+  min-height:100vh;
+}
+.app{max-width:560px;margin:0 auto;padding:0 14px calc(18px + env(safe-area-inset-bottom));}
+.screen{display:none}
+.screen.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- home ---------- */
+.hero{
+  background:var(--brand); color:#fff; margin:0 -14px 16px; padding:26px 20px 30px;
+  border-radius:0 0 26px 26px; position:relative; overflow:hidden;
+}
+.hero:after{
+  content:""; position:absolute; inset:auto -40px -70px auto; width:200px; height:200px;
+  background:rgba(255,255,255,.06); border-radius:50%;
+}
+.hero h1{margin:0; font-size:26px; letter-spacing:-.3px}
+.hero p{margin:6px 0 0; color:#c9d8e6; font-size:14.5px}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:18px; position:relative}
+.stat{background:rgba(255,255,255,.1); border-radius:12px; padding:9px 4px; text-align:center}
+.stat b{display:block; font-size:18px; line-height:1.2}
+.stat span{display:block; font-size:11px; color:#c9d8e6; margin-top:2px}
+
+.sect-title{font-size:15px; color:var(--muted); margin:4px 2px 10px; font-weight:600}
+.models{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.model{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:14px 12px; text-align:center; box-shadow:var(--shadow); cursor:pointer;
+  transition:transform .12s ease, border-color .12s ease; position:relative;
+}
+.model:active{transform:scale(.975)}
+.model:last-of-type{grid-column:1/-1}
+.model .ltr{
+  width:44px;height:44px;line-height:44px;border-radius:50%;background:#e8f0fb;color:var(--accent);
+  font-weight:700;font-size:21px;margin:0 auto 8px;
+}
+.model .nm{font-size:14px;color:var(--muted)}
+.model .best{font-size:12px;color:var(--ok);margin-top:3px;min-height:16px}
+.model .best.none{color:#a8b4c1}
+.wide{
+  grid-column:1/-1; background:var(--brand); color:#fff; border:none;
+  padding:16px; border-radius:var(--r); font-size:17px; font-weight:600; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:var(--shadow);
+}
+.wide:active{transform:scale(.985)}
+.note{
+  margin-top:18px; background:#fff; border:1px solid var(--line); border-radius:var(--r);
+  padding:14px 16px; font-size:13.5px; color:var(--muted); line-height:1.7;
+}
+.note b{color:var(--ink)}
+.note ul{margin:8px 0 0; padding-inline-start:18px}
+.note li{margin:3px 0}
+
+/* ---------- exam ---------- */
+.exambar{
+  position:sticky; top:0; z-index:5; background:var(--bg);
+  padding:10px 0 8px; margin:0 -14px; padding-inline:14px;
+}
+.exambar .row{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px}
+.pill{background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-weight:600; font-size:13px}
+.pill.time{font-variant-numeric:tabular-nums; display:flex; gap:6px; align-items:center}
+.pill.time.low{color:var(--bad); border-color:#f2c4c4; background:#fdf1f1}
+.qprog{color:var(--muted); font-size:13px}
+.quit{
+  width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  color:var(--muted);font-size:19px;line-height:1;padding:0;cursor:pointer;font-family:inherit;
+}
+.quit:active{background:#f1f4f8}
+.track{height:5px; background:#dde5ee; border-radius:99px; margin-top:8px; overflow:hidden}
+.track i{display:block; height:100%; width:100%; background:var(--accent); border-radius:99px; transition:width .2s linear}
+.track.warn i{background:var(--warn)}
+.track.danger i{background:var(--bad)}
+
+.card{
+  background:var(--card); border-radius:20px; padding:16px 16px 6px; margin-top:6px;
+  box-shadow:var(--shadow); border:1px solid var(--line);
+}
+.chip{
+  display:inline-block; font-size:12px; color:var(--accent); background:#eaf2fd;
+  border-radius:999px; padding:3px 10px; margin-bottom:10px;
+}
+.qtext{font-size:18.5px; font-weight:600; line-height:1.55; margin:0 0 14px}
+.signwrap{display:flex; justify-content:center; padding:6px 0 14px}
+.signwrap svg{width:132px;height:132px;filter:drop-shadow(0 3px 6px rgba(18,38,58,.13))}
+
+.opts{display:grid; gap:9px; padding-bottom:14px}
+.opt{
+  display:flex; align-items:flex-start; gap:10px; width:100%; text-align:right;
+  background:#f8fafc; border:1.5px solid var(--line); border-radius:14px;
+  padding:11px 12px; font:inherit; font-size:16px; color:var(--ink); cursor:pointer;
+  transition:border-color .12s, background .12s;
+}
+.opt .lbl{
+  flex:0 0 26px; height:26px; line-height:24px; text-align:center; border-radius:50%;
+  border:1.5px solid #c3cfdb; font-size:13px; font-weight:700; color:var(--muted); margin-top:1px;
+}
+.opt .txt{flex:1}
+.opt.sel{border-color:var(--accent); background:#eaf2fd}
+.opt.sel .lbl{background:var(--accent); border-color:var(--accent); color:#fff}
+.opt:active{transform:scale(.995)}
+
+.actions{display:flex; gap:10px; margin:14px 0 8px}
+.btn{
+  flex:1; border:none; border-radius:14px; padding:15px; font:inherit; font-size:17px; font-weight:700;
+  cursor:pointer; background:var(--brand); color:#fff; box-shadow:var(--shadow);
+}
+.btn.ghost{background:#fff; color:var(--ink); border:1.5px solid var(--line); box-shadow:none}
+.btn:disabled{opacity:.45}
+.btn:active{transform:scale(.99)}
+.hint{text-align:center; font-size:12.5px; color:var(--muted); margin:2px 0 14px}
+
+/* ---------- result ---------- */
+.scorebox{
+  background:var(--card); border-radius:22px; padding:22px 18px; text-align:center;
+  box-shadow:var(--shadow); border:1px solid var(--line); margin-top:8px;
+}
+.ring{position:relative; width:150px; height:150px; margin:0 auto 12px}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-weight:800; font-size:34px; line-height:1;
+}
+.ring .val small{font-size:13px; color:var(--muted); font-weight:600; margin-top:5px}
+.verdict{display:inline-block; border-radius:999px; padding:5px 16px; font-weight:700; font-size:15px; margin-bottom:6px}
+.verdict.ok{background:#e6f6ee; color:var(--ok)}
+.verdict.bad{background:#fdeaea; color:var(--bad)}
+.msg{color:var(--muted); font-size:14.5px; margin:2px 0 0}
+.split{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0 0}
+.split div{background:#f6f8fb; border-radius:12px; padding:9px 4px; text-align:center}
+.split b{display:block; font-size:19px}
+.split span{font-size:11.5px; color:var(--muted)}
+
+.revhead{display:flex; align-items:center; justify-content:space-between; margin:22px 2px 10px}
+.revhead h2{font-size:16px; margin:0}
+.revhead button{background:none; border:none; color:var(--accent); font:inherit; font-size:13.5px; cursor:pointer; padding:4px}
+.rev{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:13px 14px;
+  margin-bottom:10px; box-shadow:0 3px 10px rgba(18,38,58,.05);
+}
+.rev .top{display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); margin-bottom:6px}
+.rev .num{background:#f0f3f7; border-radius:8px; padding:1px 8px; font-weight:700; color:var(--ink)}
+.rev .qq{font-weight:600; font-size:15.5px; margin:0 0 8px}
+.rev .signwrap{padding:2px 0 10px}
+.rev .signwrap svg{width:88px;height:88px}
+.rev .line{font-size:14.5px; margin:4px 0; display:flex; gap:6px}
+.rev .line b{flex:0 0 auto}
+.rev .you{color:var(--bad)}
+.rev .right{color:var(--ok)}
+.rev .why{
+  margin-top:8px; font-size:14px; color:#33465a; background:#f6f8fb;
+  border-radius:10px; padding:9px 11px; border-inline-start:3px solid var(--accent);
+}
+.rev.blank .you{color:var(--warn)}
+.rev.ok{border-color:#cfe8db}
+.resmodel{display:inline-block;font-size:12.5px;color:var(--muted);background:#f2f5f9;border-radius:999px;padding:2px 12px;margin-bottom:10px}
+.foot{margin:16px 0 6px; text-align:center; font-size:12px; color:#93a2b2; line-height:1.7}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen on">
+    <div class="hero">
+      <h1>امتحان الإشارات</h1>
+      <p>تدريب على نظام امتحان الكمبيوتر — رخصة دراجة نارية، مصر</p>
+      <div class="stats">
+        <div class="stat"><b>١٢</b><span>سؤال</span></div>
+        <div class="stat"><b>٦</b><span>دقايق</span></div>
+        <div class="stat"><b>٣٠</b><span>ثانية للسؤال</span></div>
+        <div class="stat"><b>١٠</b><span>للنجاح</span></div>
+      </div>
+    </div>
+
+    <div class="sect-title">اختار النموذج</div>
+    <div class="models" id="models"></div>
+
+    <div class="note">
+      <b>إزاي بيشتغل:</b>
+      <ul>
+        <li>١٢ سؤال في ٦ دقايق، و٣٠ ثانية للسؤال — زي شاشة الامتحان.</li>
+        <li>الوقت لما يخلص، النموذج بيقفل وبيتصحح اللي جاوبته.</li>
+        <li>النتيجة من ١٢، والنجاح ١٠ أو أكتر.</li>
+        <li>في الآخر مراجعة لكل سؤال غلط: الإجابة الصح والسبب.</li>
+      </ul>
+    </div>
+    <div class="foot">الشكل مبني على نظام امتحان الكمبيوتر المتداول: ١٢ سؤال · ٦ دقايق · النجاح ١٠ من ١٢.<br>ده ملف تدريب، مش بنك أسئلة رسمي. الملف شغال من غير إنترنت.</div>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section id="exam" class="screen">
+    <div class="exambar">
+      <div class="row">
+        <button class="quit" id="quitBtn" aria-label="خروج">&times;</button>
+        <span class="pill" id="modelPill">نموذج أ</span>
+        <span class="qprog" id="qprog">سؤال ١ من ١٢</span>
+        <span class="pill time" id="totalTime">٦:٠٠</span>
+      </div>
+      <div class="track" id="qTrack"><i id="qBar"></i></div>
+    </div>
+
+    <div class="card">
+      <span class="chip" id="catChip">إشارات وعلامات المرور</span>
+      <div class="signwrap" id="signWrap"></div>
+      <p class="qtext" id="qtext"></p>
+      <div class="opts" id="opts"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="nextBtn">التالي</button>
+    </div>
+    <div class="hint" id="qHint">٣٠ ثانية للسؤال</div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="screen">
+    <div class="scorebox">
+      <span class="resmodel" id="resModel">نموذج أ</span>
+      <div class="ring">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="64" fill="none" stroke="#e6ecf3" stroke-width="13"/>
+          <circle id="ringArc" cx="75" cy="75" r="64" fill="none" stroke="#0b6bcb" stroke-width="13"
+                  stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/>
+        </svg>
+        <div class="val"><span id="scoreNum">٠</span><small>من ١٢</small></div>
+      </div>
+      <div class="verdict" id="verdict">ناجح</div>
+      <p class="msg" id="verdictMsg"></p>
+      <div class="split">
+        <div><b id="nRight">٠</b><span>صح</span></div>
+        <div><b id="nWrong">٠</b><span>غلط</span></div>
+        <div><b id="nBlank">٠</b><span>مش جاوبت</span></div>
+      </div>
+    </div>
+
+    <div class="revhead">
+      <h2 id="revTitle">مراجعة الغلط</h2>
+      <button id="toggleAll">اعرض كل الأسئلة</button>
+    </div>
+    <div id="review"></div>
+
+    <div class="actions">
+      <button class="btn" id="againBtn">أعد نفس النموذج</button>
+      <button class="btn ghost" id="homeBtn">نموذج تاني</button>
+    </div>
+    <div class="foot" id="resultFoot"></div>
+  </section>
+
+</div>
+<script>
+/* ================= البيانات ================= */
+const DATA = [{"model":"أ","n":1,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"الطريق يضيق من الجانبين"},{"l":"ب","t":"مطب أو جزء غير مستو في الطريق"},{"l":"ج","t":"أعمال طريق أمامك"},{"l":"د","t":"منحنى حاد إلى اليمين"}],"a":"ب","why":"علامة المطب تحذيرية: تخفف قبل الوصول إليه، وتمسك المقود بثبات، وممنوع الفرملة المفاجئة عليه.","s":"bump","m":"أ"},{"model":"أ","n":2,"cat":"إشارات وعلامات المرور","q":"عند الوصول إلى علامة «قف» يجب أن","opts":[{"l":"أ","t":"تفسح الطريق للمركبات التي خلفك"},{"l":"ب","t":"تتوقف فقط إذا كان هناك شرطي مرور"},{"l":"ج","t":"تتوقف توقفًا كاملًا عند خط الوقوف، ثم تتحرك بعد التأكد من خلو الطريق"},{"l":"د","t":"تخفف فقط إذا كان الطريق خاليًا"}],"a":"ج","why":"«قف» يعني توقفًا كاملًا، ولو الطريق فاضي. لو مفيش خط وقوف، تقف في مكان يسمح لك بالرؤية بأمان.","s":"stop","m":"أ"},{"model":"أ","n":3,"cat":"إشارات وعلامات المرور","q":"الدائرة الزرقاء التي عليها سهم أبيض إلى الأمام تعني","opts":[{"l":"أ","t":"طريق باتجاه واحد"},{"l":"ب","t":"ممنوع المرور"},{"l":"ج","t":"نهاية الطريق"},{"l":"د","t":"اتجاهًا إجباريًا إلى الأمام"}],"a":"د","why":"الإشارات الإلزامية دايرة زرقاء: هنا الاتجاه إجباري للأمام، ممنوع تنعطف يمين أو شمال.","s":"arrow","m":"أ"},{"model":"أ","n":4,"cat":"آداب وقواعد المرور وأولويات السير","q":"وصلت إلى تقاطع غير منظم، والطرق متساوية، ووصلت مركبة أخرى من اليمين في نفس اللحظة. من له الأولوية؟","opts":[{"l":"أ","t":"المركبة القادمة من اليمين"},{"l":"ب","t":"المركبة الأكبر حجمًا"},{"l":"ج","t":"أنت، لأنك الأسرع"},{"l":"د","t":"الدراجة النارية دائمًا"}],"a":"أ","why":"في التقاطع غير المنظم: المركبة اللي دخلت التقاطع فعلًا الأولوية لها، وبعدها الطريق الرئيسي، وعند تساوي الطرق القادم من اليمين.","s":null,"m":"أ"},{"model":"أ","n":5,"cat":"آداب وقواعد المرور وأولويات السير","q":"تعليمات رجل المرور اليدوية تتقدم على الإشارة الضوئية وعلى علامات الطريق.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"أ","why":"ترتيب الأولوية: رجل المرور، ثم الإشارة الضوئية، ثم العلامات والخطوط، ثم القواعد العامة.","s":null,"m":"أ"},{"model":"أ","n":6,"cat":"آداب وقواعد المرور وأولويات السير","q":"التجاوز يكون من اليمين في كل الأحوال.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"ب","why":"الأصل إن التجاوز من اليسار، بعد رؤية واضحة ومساحة كافية وإشارة. وفيه حالات ممنوع فيها التجاوز أصلًا.","s":null,"m":"أ"},{"model":"أ","n":7,"cat":"القيادة الوقائية والآمنة","q":"المسافة الآمنة بينك وبين المركبة التي أمامك","opts":[{"l":"أ","t":"تزيد مع زيادة السرعة وسوء حالة الطريق"},{"l":"ب","t":"لا تهم داخل المدينة"},{"l":"ج","t":"متر واحد ثابت في كل الأحوال"},{"l":"د","t":"تقل في المطر لأن الطريق يصبح أهدأ"}],"a":"أ","why":"كل ما السرعة تزيد، والطريق أسوأ (مطر، رمل، رؤية ضعيفة)، المسافة اللي محتاجها تزيد، لأن مسافة الفرملة بتزيد.","s":null,"m":"أ"},{"model":"أ","n":8,"cat":"القيادة الوقائية والآمنة","q":"يجوز للدراجة النارية التسلل بين المركبات في الزحام.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"ب","why":"التسلل بين المركبات أخطر حاجة على الموتوسيكل: السواقين مش شايفينك وممكن يفتحوا باب أو يغيّروا حارة فجأة.","s":null,"m":"أ"},{"model":"أ","n":9,"cat":"القيادة الوقائية والآمنة","q":"الخوذة الواقية","opts":[{"l":"أ","t":"يجب ارتداؤها وتثبيتها قبل الحركة"},{"l":"ب","t":"يكفي أن تكون معك على الدراجة"},{"l":"ج","t":"تلبس على الطرق السريعة فقط"},{"l":"د","t":"مطلوبة للراكب الخلفي فقط"}],"a":"أ","why":"الخوذة تلبس وتثبّت قبل ما تتحرك، ومش بس على الطرق السريعة.","s":null,"m":"أ"},{"model":"أ","n":10,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"تآكل الإطار من أحد الجانبين سببه غالبًا","opts":[{"l":"أ","t":"ضعف البطارية"},{"l":"ب","t":"استخدام الفرامل الأمامية بكثرة"},{"l":"ج","t":"عدم ضبط ضغط الهواء لفترة طويلة"},{"l":"د","t":"نقص زيت المحرك"}],"a":"ج","why":"ضغط الهواء الغلط بيخلي التآكل يجي على جانب واحد. افحص الضغط بانتظام، والدراجة أخطر لأنها على إطارين بس.","s":null,"m":"أ"},{"model":"أ","n":11,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"ارتفاع حرارة مياه التبريد بشكل مفاجئ أحد أسبابه","opts":[{"l":"أ","t":"تآكل الإطار الأمامي"},{"l":"ب","t":"نقص مستوى ماء التبريد"},{"l":"ج","t":"زيادة ضغط الإطارات"},{"l":"د","t":"ضعف أنوار المركبة"}],"a":"ب","why":"نقص ماء التبريد (أو تسريب أو مروحة معطلة) من أشهر أسباب السخونة. أوقف في مكان آمن وسيب المحرك يبرد قبل ما تفتح الغطاء.","s":null,"m":"أ"},{"model":"أ","n":12,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"ضغط الإطارات المنخفض يزيد استهلاك الوقود ويقلل ثبات المركبة.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"أ","why":"الإطار الناقص هواء بيقاوم الحركة أكثر، فبيستهلك بنزين أكتر، وبيقلل الثبات والتحكم، خصوصا في المنحنيات.","s":null,"m":"أ"},{"model":"ب","n":1,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"ممنوع الانعطاف يمينًا"},{"l":"ب","t":"طريق باتجاه واحد"},{"l":"ج","t":"منحنى خطر إلى اليمين"},{"l":"د","t":"انعطاف إجباري إلى اليمين"}],"a":"ج","why":"مثلث بإطار أحمر = تحذير. هنا منحنى لليمين: تخفف قبل المنحنى وتستعد له.","s":"curve","m":"ب"},{"model":"ب","n":2,"cat":"إشارات وعلامات المرور","q":"عند علامة «أعط الأولوية» عليك","opts":[{"l":"أ","t":"استخدام آلة التنبيه ثم المرور"},{"l":"ب","t":"إفساح الطريق للمركبات ذات الأولوية، والتوقف إذا تطلب الأمر"},{"l":"ج","t":"الدخول مباشرة لأنك على دراجة نارية"},{"l":"د","t":"التوقف دائمًا لمدة دقيقة"}],"a":"ب","why":"«أعط الأولوية» مش توقف إجباري زي «قف»، لكن معناها إنك تفسح، وتقف لو الطريق مش آمن.","s":"giveway","m":"ب"},{"model":"ب","n":3,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"ممنوع الدخول من هذا الاتجاه"},{"l":"ب","t":"اتجاه إجباري للأمام"},{"l":"ج","t":"ممنوع الوقوف"},{"l":"د","t":"نهاية الطريق السريع"}],"a":"أ","why":"دايرة حمراء بشريط أبيض = ممنوع الدخول من الاتجاه ده. مدخل عكس الاتجاه، وممنوع تدخله حتى لو فاضي.","s":"noentry","m":"ب"},{"model":"ب","n":4,"cat":"آداب وقواعد المرور وأولويات السير","q":"وأنت داخل الدوار، القاعدة الصحيحة أن","opts":[{"l":"أ","t":"تفسح لمن له الأولوية وفق العلامات وتنظيم المرور، ولا تدخل مساحة تسد التقاطع"},{"l":"ب","t":"تتوقف وسط الدوار لتقرر"},{"l":"ج","t":"الأولوية لك دائمًا لأنك قادم من اليمين"},{"l":"د","t":"تدخل عكس اتجاه الدوران لو الطريق خاليًا"}],"a":"أ","why":"خفف قبل الدخول، اقرأ العلامات، وأفسح لمن له الأولوية. ومتدخلش الدوار لو الخروج مسدود.","s":null,"m":"ب"},{"model":"ب","n":5,"cat":"آداب وقواعد المرور وأولويات السير","q":"يجوز الوقوف على مسافة ثلاثة أمتار من التقاطع.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"ب","why":"اللائحة تمنع الوقوف على مسافة أقل من ٥ أمتار من التقاطعات ومداخل الميادين وممرات المشاة ومواقف الحافلات والمزلقانات.","s":null,"m":"ب"},{"model":"ب","n":6,"cat":"آداب وقواعد المرور وأولويات السير","q":"الضوء الأصفر (الصفراء) في الإشارة الضوئية يعني","opts":[{"l":"أ","t":"زد السرعة لتلحق بالضوء الأخضر"},{"l":"ب","t":"مرور مسموح دائمًا"},{"l":"ج","t":"توقف فوري في منتصف التقاطع"},{"l":"د","t":"استعد للتوقف، وتوقف إذا أمكن ذلك بأمان"}],"a":"د","why":"الأصفر تحذير إن الضوء هيتحول أحمر: استعد للتوقف، ومتزودش السرعة عشان تلحق.","s":null,"m":"ب"},{"model":"ب","n":7,"cat":"القيادة الوقائية والآمنة","q":"على طريق مبلل أو مغطى بالرمل، التصرف الأسلم هو","opts":[{"l":"أ","t":"الفرملة بقوة عند أول انزلاق"},{"l":"ب","t":"تخفيف السرعة مبكرًا والتحرك بسلاسة وتجنب الفرملة أو الميل المفاجئ"},{"l":"ج","t":"الضغط على الفرامل الأمامية فقط"},{"l":"د","t":"زيادة السرعة لتجاوز المنطقة بسرعة"}],"a":"ب","why":"على الأرض الزلقة، الفرملة والميل المفاجئ بيسقطوك. خفف بدري وامش بسلاسة، والمسافة تزيد.","s":null,"m":"ب"},{"model":"ب","n":8,"cat":"القيادة الوقائية والآمنة","q":"قبل تغيير المسار على الدراجة النارية يجب","opts":[{"l":"أ","t":"الاعتماد على صوت المحرك لتنبيه الآخرين"},{"l":"ب","t":"الإشارة اليدوية بعد البدء في تغيير المسار"},{"l":"ج","t":"فحص الطريق والإشارة قبل التغيير"},{"l":"د","t":"المرور بسرعة حتى لا تصطدم بك سيارة خلفك"}],"a":"ج","why":"افحص (مرايا + لف راسك للنقطة العمياء)، أشر بيدك، وبعدين غيّر المسار. الإشارة قبل الحركة، مش بعدها.","s":null,"m":"ب"},{"model":"ب","n":9,"cat":"القيادة الوقائية والآمنة","q":"أفضل موضع لك على الطريق بجوار الشاحنات الكبيرة هو","opts":[{"l":"أ","t":"بعيدًا عن النقاط العمياء، بحيث ترى السائق في مرايته"},{"l":"ب","t":"على الرصيف لتجاوزها"},{"l":"ج","t":"خلف الشاحنة ملاصقًا لها"},{"l":"د","t":"بجوار باب الشاحنة مباشرة"}],"a":"أ","why":"الشاحنة ليها نقاط عمياء واسعة على الجانبين وخلفها. خليك في مكان السواق يشوفك فيه، أو ابعد تمامًا.","s":null,"m":"ب"},{"model":"ب","n":10,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"وظيفة زيت المحرك الأساسية","opts":[{"l":"أ","t":"زيادة ضغط الفرامل"},{"l":"ب","t":"شحن البطارية"},{"l":"ج","t":"تبريد الإطارات"},{"l":"د","t":"تزييت الأجزاء المتحركة وتقليل الاحتكاك"}],"a":"د","why":"الزيت بيزيّت وبيقلل الاحتكاك ويساعد في التبريد. نقصه بيأذي المحرك بسرعة، فافحصه بانتظام.","s":null,"m":"ب"},{"model":"ب","n":11,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"إذا صار دواسة الفرامل «إسفنجية» وتهبط لأبعد من المعتاد، فالأرجح أن","opts":[{"l":"أ","t":"المحرك يحتاج زيتًا"},{"l":"ب","t":"الفرامل تعمل بشكل طبيعي"},{"l":"ج","t":"هناك هواء أو تسريب في دورة الفرامل ويجب فحصها قبل السير"},{"l":"د","t":"الإطارات تحتاج هواء"}],"a":"ج","why":"الإحساس الإسفنجي معناه هواء أو تسريب في دورة الفرامل. متمشيش بالمركبة كده، لازم فحص فوري.","s":null,"m":"ب"},{"model":"ب","n":12,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"بطارية ضعيفة تؤثر على تشغيل المحرك وعلى قوة الأنوار.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"أ","why":"البطارية الضعيفة بتصعّب التشغيل وبتضعّف الأنوار، والأنوار الضعيفة خطر حقيقي بالليل.","s":null,"m":"ب"},{"model":"ج","n":1,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"ممر مشاة إجباري للمركبات"},{"l":"ب","t":"موقف للدراجات النارية"},{"l":"ج","t":"عبور مشاة، فخفف واستعد للتوقف"},{"l":"د","t":"ممنوع مرور المشاة"}],"a":"ج","why":"مثلث تحذيري فيه شخص بيمشي = عبور مشاة قدامك. خفف واستعد تقف، والناس اللي بدأت العبور أولوية.","s":"ped","m":"ج"},{"model":"ج","n":2,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"السرعة الدنيا ٦٠ كم/س"},{"l":"ب","t":"حد أقصى للسرعة ٦٠ كم/س"},{"l":"ج","t":"ممنوع التجاوز لمسافة ٦٠ مترًا"},{"l":"د","t":"السرعة المقترحة ٦٠ كم/س"}],"a":"ب","why":"دايرة حمراء برقم = حد أقصى للسرعة. وممكن تحتاج تسير أبطأ من كده حسب الطريق والظروف.","s":"speed60","m":"ج"},{"model":"ج","n":3,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"ممنوع الوقوف"},{"l":"ب","t":"طريق باتجاهين"},{"l":"ج","t":"ممنوع التجاوز"},{"l":"د","t":"مسار مخصص للسيارات"}],"a":"ج","why":"سيارتان واحدة حمراء وواحدة سوداء في دايرة حمراء = ممنوع التجاوز في النطاق ده.","s":"noovertake","m":"ج"},{"model":"ج","n":4,"cat":"آداب وقواعد المرور وأولويات السير","q":"الضوء الأحمر في الإشارة الضوئية يعني","opts":[{"l":"أ","t":"التوقف قبل خط الوقوف وعدم دخول التقاطع"},{"l":"ب","t":"الانعطاف يمينًا فقط"},{"l":"ج","t":"التوقف في منتصف التقاطع"},{"l":"د","t":"المرور بحذر إذا كان التقاطع خاليًا"}],"a":"أ","why":"أحمر = توقف قبل خط الوقوف. ومتدخلش التقاطع حتى لو فاضي، ومتقفش جواه.","s":null,"m":"ج"},{"model":"ج","n":5,"cat":"آداب وقواعد المرور وأولويات السير","q":"الخارج من طريق فرعي أو غير مرصوف يجب أن يفسح الطريق للطريق الرئيسي.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"أ","why":"اللي خارج من طريق فرعي أو غير مرصوف بيفسح للرئيسي. لو انت في الفرعي، خفف واستعد تقف.","s":null,"m":"ج"},{"model":"ج","n":6,"cat":"آداب وقواعد المرور وأولويات السير","q":"الخط المتصل (الأبيض) بين الحارتين يعني","opts":[{"l":"أ","t":"يجوز تجاوزه إذا كانت السرعة منخفضة"},{"l":"ب","t":"أنه مجرد تنبيه شكلي"},{"l":"ج","t":"أنه مخصص للدراجات"},{"l":"د","t":"ممنوع عبوره أو التجاوز عبره"}],"a":"د","why":"الخط المتصل ممنوع تعبره أو تتجاوز عليه. المتقطع هو اللي يسمح بتغيير الحارة بعد التأكد والإشارة.","s":null,"m":"ج"},{"model":"ج","n":7,"cat":"القيادة الوقائية والآمنة","q":"أنت على دراجة نارية في المطر، وأمامك منحنى. الأسلم أن","opts":[{"l":"أ","t":"تخفف قبل المنحنى وتدخل بسرعة تسمح لك بالتحكم"},{"l":"ب","t":"تزيد الميل لتأخذ المنحنى أسرع"},{"l":"ج","t":"تفرمل بقوة داخل المنحنى"},{"l":"د","t":"تستخدم آلة التنبيه بدل التخفيف"}],"a":"أ","why":"الفرملة داخل المنحنى على أرض مبللة بتزحلق العجلة. خفف قبل المنحنى، وادخل بسرعة تتحكم فيها.","s":null,"m":"ج"},{"model":"ج","n":8,"cat":"القيادة الوقائية والآمنة","q":"في الزحام، يجوز للدراجة النارية الصعود على الرصيف لتجاوز السيارات.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"ب","why":"الرصيف للمشاة، وصعوده مخالفة وخطر على الناس اللي بتمشي، وممكن حد يطلع من بين العربيات فجأة.","s":null,"m":"ج"},{"model":"ج","n":9,"cat":"القيادة الوقائية والآمنة","q":"إذا بدأت مركبة في تجاوزك، فالتصرف الصحيح أن","opts":[{"l":"أ","t":"تزيد السرعة حتى لا تسبقك"},{"l":"ب","t":"تقترب منها لتلفت نظرها"},{"l":"ج","t":"تغيّر حارتك فورًا"},{"l":"د","t":"تحافظ على سرعتك أو تخفف قليلًا وتترك مسافة آمنة"}],"a":"د","why":"لو حد بيتجاوزك، متسابقوش: اهدى شوية، خليك في مسارك، واترك مسافة. السباق على الطريق أخطر غلطة.","s":null,"m":"ج"},{"model":"ج","n":10,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"إذا انفجر الإطار أو فرغ من الهواء أثناء السير، فالتصرف الأسلم أن","opts":[{"l":"أ","t":"تزيد السرعة حتى تصل إلى الورشة"},{"l":"ب","t":"تمسك المقود بثبات وتخفف تدريجيًا وتتوقف في مكان آمن"},{"l":"ج","t":"تغيّر الحارة بسرعة"},{"l":"د","t":"تفرمل بأقصى قوة فورًا"}],"a":"ب","why":"الفرملة القوية على إطار فارغ بتفقدك التحكم. امسك المقود، خفف بالتدريج، وابعد عن الطريق.","s":null,"m":"ج"},{"model":"ج","n":11,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"مستوى زيت المحرك يقاس","opts":[{"l":"أ","t":"والمحرك متوقف على أرض مستوية"},{"l":"ب","t":"والمحرك دائر بسرعة عالية"},{"l":"ج","t":"بعد إضافة زيت جديد فقط"},{"l":"د","t":"بعد مشوار طويل مباشرة"}],"a":"أ","why":"العربية أو الدراجة تكون واقفة على أرض مستوية والمحرك بارد أو مسيب شوية، كده القراءة تبقى صح.","s":null,"m":"ج"},{"model":"ج","n":12,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"تشغيل المحرك بمستوى زيت منخفض يضر بالمحرك.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"أ","why":"نقص الزيت = احتكاك وحرارة وتآكل سريع، وممكن يبوّظ المحرك. افحص الزيت قبل المشاوير الطويلة.","s":null,"m":"ج"},{"model":"د","n":1,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"انعطاف إجباري إلى اليمين"},{"l":"ب","t":"طريق فرعي يدخل من اليمين"},{"l":"ج","t":"ممنوع الدخول من اليمين"},{"l":"د","t":"طريق رئيسي ينتهي"}],"a":"ب","why":"تحذير من طريق جانبي داخل من اليمين: خفف وانتبه لمركبات ممكن تطلع قدامك.","s":"sideroad","m":"د"},{"model":"د","n":2,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"نهاية منطقة الانتظار"},{"l":"ب","t":"موقف سيارات"},{"l":"ج","t":"ممنوع التجاوز"},{"l":"د","t":"ممنوع الوقوف (ولا التوقف)"}],"a":"د","why":"دايرة زرقاء بإطار أحمر وخطين متقاطعين = ممنوع الوقوف. لو مش متأكد من اللوحات الإضافية، متقفش.","s":"nostop","m":"د"},{"model":"د","n":3,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"محطة وقود"},{"l":"ب","t":"ممنوع الوقوف"},{"l":"ج","t":"موقف سيارات"},{"l":"د","t":"مستشفى"}],"a":"ج","why":"لوحة زرقاء بحرف = P مكان مخصص للانتظار والوقوف، وفق اللوحات الإضافية والرسوم إن وجدت.","s":"parking","m":"د"},{"model":"د","n":4,"cat":"آداب وقواعد المرور وأولويات السير","q":"المشاة الذين بدأوا عبور ممر المشاة لهم الأولوية، وعليك إفساح الطريق لهم.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"أ","why":"اللي بدأ يعبر الممر أولوية، ولو انت مستعجل. خفف واستعد تقف قبل الممر.","s":null,"m":"د"},{"model":"د","n":5,"cat":"آداب وقواعد المرور وأولويات السير","q":"مد الذراع الأيسر مرفوعًا لأعلى والكف إلى الأمام من رجل المرور تعني","opts":[{"l":"أ","t":"إيقاف حركة المرور القادمة من الأمام"},{"l":"ب","t":"تحذير من مطب"},{"l":"ج","t":"السماح بالمرور"},{"l":"د","t":"الانعطاف يمينًا"}],"a":"أ","why":"الإشارة دي معناها: قف للحركة القادمة في مواجهة بطن الكف. تعليمات رجل المرور تتقدم على أي إشارة تانية.","s":null,"m":"د"},{"model":"د","n":6,"cat":"آداب وقواعد المرور وأولويات السير","q":"اقتربت سيارة إسعاف تعمل بصفارة وإنذار ضوئي، التصرف الصحيح أن","opts":[{"l":"أ","t":"تزيد السرعة لتبتعد عنها"},{"l":"ب","t":"تتجاهلها لأنها في الاتجاه المقابل"},{"l":"ج","t":"تلتصق بها لتستفيد من فتح الطريق"},{"l":"د","t":"تفسح لها الطريق وتقف إذا لزم الأمر"}],"a":"د","why":"المركبات الطارئة العاملة بصفارة أو إشارات تحذير لازم تفسح لها، وتقف لو ده اللي يسمح لها بالمرور.","s":null,"m":"د"},{"model":"د","n":7,"cat":"القيادة الوقائية والآمنة","q":"تحميل أشياء على الدراجة النارية بطريقة تحجب الرؤية أو تخل بالتوازن","opts":[{"l":"أ","t":"ممنوع، ويجب الالتزام بما يسمح به ترخيص الدراجة"},{"l":"ب","t":"مسموح إذا كانت المسافة قصيرة"},{"l":"ج","t":"مسموح إذا ثبّتها بحبل"},{"l":"د","t":"مسموح في النهار فقط"}],"a":"أ","why":"الحمولة اللي بتحجب الرؤية أو تخل بالتوازن خطر على نفسك وعلى اللي حواليك. والترخيص بيحدد المسموح.","s":null,"m":"د"},{"model":"د","n":8,"cat":"القيادة الوقائية والآمنة","q":"في القيادة ليلًا، السرعة المناسبة هي التي","opts":[{"l":"أ","t":"تسمح لك بالتوقف داخل المسافة التي تراها بأنوارك"},{"l":"ب","t":"تساوي السرعة النهارية دائمًا"},{"l":"ج","t":"تسمح لك بتجاوز أي مركبة أمامك"},{"l":"د","t":"لا تقل عن ٦٠ كم/س"}],"a":"أ","why":"بالليل أنت شايف لمسافة محدودة، فسرعتك لازم تسمح لك تقف في حدود اللي شايفه.","s":null,"m":"د"},{"model":"د","n":9,"cat":"القيادة الوقائية والآمنة","q":"يجوز استخدام الهاتف المحمول باليد أثناء السير إذا كانت الحركة خفيفة.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"ب","why":"الهاتف في إيدك ممنوع أثناء السير، ولو الطريق فاضي. ثانية انتباه واحدة كفاية لحادث.","s":null,"m":"د"},{"model":"د","n":10,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"قبل مشوار طويل، أهم فحوصات سريعة هي","opts":[{"l":"أ","t":"لون المركبة ونظافة الزجاج"},{"l":"ب","t":"درجة صوت المحرك فقط"},{"l":"ج","t":"الزيت وماء التبريد وضغط الإطارات والفرامل والأنوار"},{"l":"د","t":"ضغط الإطارات فقط"}],"a":"ج","why":"فحص سريع قبل المشوار: زيوت، تبريد، إطارات، فرامل، أنوار. دقايق قليلة توفر عليك عطل في الطريق.","s":null,"m":"د"},{"model":"د","n":11,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"وظيفة الدينامو (المولّد) في المركبة","opts":[{"l":"أ","t":"تبريد المحرك"},{"l":"ب","t":"شحن البطارية وتغذية الأنوار أثناء دوران المحرك"},{"l":"ج","t":"زيادة سرعة المركبة"},{"l":"د","t":"ضغط الهواء في الإطارات"}],"a":"ب","why":"الدينامو بيوّلد الكهرباء اللي بتشحن البطارية وتشغّل الأنوار، طول ما المحرك داير.","s":null,"m":"د"},{"model":"د","n":12,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"الإطارات الملساء (بدون نقشة) تزيد مسافة الفرملة.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"أ","why":"النقشة بتصرّف الماء وبتثبّت الإطار. إطار ملساء = فرملة أطول وانزلاق أسهل، خصوصا في المطر.","s":null,"m":"د"},{"model":"ه","n":1,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"طريق مغلق"},{"l":"ب","t":"تقاطع طرق رئيسية"},{"l":"ج","t":"محطة قطار قريبة"},{"l":"د","t":"مزلقان سكة حديد أمامك"}],"a":"د","why":"تحذير من مزلقان سكة حديد: خفف، واتأكد إن مفيش قطار، ومتقفش على القضبان أبدًا.","s":"level","m":"ه"},{"model":"ه","n":2,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"دوار إجباري"},{"l":"ب","t":"ممنوع الدوران للخلف"},{"l":"ج","t":"ممنوع التجاوز"},{"l":"د","t":"ممنوع الانعطاف يمينًا"}],"a":"ب","why":"سهم دوران مع شريط أحمر = ممنوع الدوران للخلف في الموضع ده. كمّل لمسار يسمح بالدوران.","s":"nouturn","m":"ه"},{"model":"ه","n":3,"cat":"إشارات وعلامات المرور","q":"ماذا تعني هذه العلامة؟","opts":[{"l":"أ","t":"مسار مخصص للدراجات"},{"l":"ب","t":"ممنوع الدخول إلى الدوار"},{"l":"ج","t":"موقف سيارات دائري"},{"l":"د","t":"دوار إجباري، اتبع اتجاه الدوران المرسوم"}],"a":"د","why":"دايرة زرقاء بأسهم دائرية = دوار إجباري: اتبع اتجاه الدوران حول الجزيرة.","s":"roundabout","m":"ه"},{"model":"ه","n":4,"cat":"آداب وقواعد المرور وأولويات السير","q":"وصلت إلى تقاطع، والضوء أحمر، وأنت تريد الانعطاف يمينًا. التصرف الصحيح","opts":[{"l":"أ","t":"تتوقف حتى يصبح الضوء أخضر"},{"l":"ب","t":"تنعطف يمينًا لأن الانعطاف مسموح"},{"l":"ج","t":"تعبر ببطء"},{"l":"د","t":"تستخدم آلة التنبيه وتنتظر"}],"a":"أ","why":"الأحمر توقف في كل الاتجاهات ما لم توجد إشارة خاصة تسمح بالانعطاف. بدون إشارة صريحة، توقف.","s":null,"m":"ه"},{"model":"ه","n":5,"cat":"آداب وقواعد المرور وأولويات السير","q":"يجوز الوقوف في موقف الحافلات إذا كان فارغًا.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"ب","why":"مواقف الحافلات ممنوعة للوقوف، حتى لو فاضية، لأنها بتعطّل صعود ونزول الركاب.","s":null,"m":"ه"},{"model":"ه","n":6,"cat":"آداب وقواعد المرور وأولويات السير","q":"إذا دخلت مركبة التقاطع قبلك، فالأولوية","opts":[{"l":"أ","t":"للأسرع"},{"l":"ب","t":"للمركبة الموجودة بالفعل داخل التقاطع"},{"l":"ج","t":"لا أولوية لأحد"},{"l":"د","t":"لك لأنك على الطريق الرئيسي"}],"a":"ب","why":"اللي دخل التقاطع فعلًا الأولوية له. متزاحمش معاه، لأن ده اللي بيعمل الحوادث عند التقاطعات.","s":null,"m":"ه"},{"model":"ه","n":7,"cat":"القيادة الوقائية والآمنة","q":"حمل راكبين خلفك على الدراجة النارية مسموح دائمًا.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"ب","why":"الترخيص هو اللي بيحدد عدد الركاب، والزيادة بتخل بالتوازن والفرملة. التزم بترخيص دراجتك.","s":null,"m":"ه"},{"model":"ه","n":8,"cat":"القيادة الوقائية والآمنة","q":"على طريق صحراوي بريح قوية ورمال، الأسلم أن","opts":[{"l":"أ","t":"تزيد السرعة لتعبر المنطقة بسرعة"},{"l":"ب","t":"تخفف وتمسك المقود بثبات وتنتبه لتغيّر مسارك بسبب الريح"},{"l":"ج","t":"تسير بجوار الشاحنات لتستتر بالريح"},{"l":"د","t":"تطفئ الأنوار لتقليل المقاومة"}],"a":"ب","why":"الريح الجانبية بتحرك الدراجة من غير ما تلمس حاجة. خفف، امسك المقود بثبات، وابعد عن الشاحنات.","s":null,"m":"ه"},{"model":"ه","n":9,"cat":"القيادة الوقائية والآمنة","q":"وأنت تمر بصف سيارات متوقفة على الجانب، يجب أن","opts":[{"l":"أ","t":"تترك مسافة جانبية كافية وتنتبه للأبواب والمشاة بينها"},{"l":"ب","t":"تزيد السرعة حتى تتجاوز الصف"},{"l":"ج","t":"تستخدم الرصيف"},{"l":"د","t":"تلتصق بها لتسير أسرع"}],"a":"أ","why":"باب عربية بيفتح فجأة أو طفل بيطلع من بين العربيات. اترك مسافة جانبية وخفف.","s":null,"m":"ه"},{"model":"ه","n":10,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"سلسلة الدراجة النارية (chain) تحتاج إلى","opts":[{"l":"أ","t":"شدّ أقصى درجة ممكنة دائمًا"},{"l":"ب","t":"تزييت مرة واحدة عند الشراء"},{"l":"ج","t":"شدّ مناسب وتزييت دوري"},{"l":"د","t":"لا تحتاج أي صيانة"}],"a":"ج","why":"السلسلة المرتخية أو الناشفة بتبوّظ النقل وبتزيد الخطر. شدّ معقول وتزييت دوري، وفحص بعد المطر والتراب.","s":null,"m":"ه"},{"model":"ه","n":11,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"ضغط الهواء في إطار الدراجة النارية يفحص","opts":[{"l":"أ","t":"مرة كل سنة"},{"l":"ب","t":"بعد كل مشوار طويل وهو ساخن"},{"l":"ج","t":"فقط عند تغيير الإطار"},{"l":"د","t":"بانتظام، والإطار بارد، حسب الرقم المكتوب في دليل الدراجة"}],"a":"د","why":"الفحص المنتظم والإطار بارد هو الصح. القياس والإطار سخن بيدي رقم أعلى من الحقيقة.","s":null,"m":"ه"},{"model":"ه","n":12,"cat":"المبادئ الأولية لميكانيكا المركبة","q":"نقص سائل الفرامل لا يؤثر على قوة الفرملة.","opts":[{"l":"أ","t":"صح"},{"l":"ب","t":"خطأ"}],"a":"ب","why":"نقص السائل أو تسريبه بيضعّف الفرامل وممكن يخليها تفشل. افحص المستوى، وأي تغيّر في الإحساس يعني فحص فوري.","s":null,"m":"ه"}];
+
+const ARD = '٠١٢٣٤٥٦٧٨٩';
+const ar = n => String(n).replace(/[0-9]/g, d => ARD[+d]);
+const TOTAL_SEC = 360, Q_SEC = 30, PASS = 10;
+
+/* ================= رسومات الإشارات ================= */
+function warnSVG(inner){
+  return `<svg viewBox="0 0 120 120" role="img"><polygon points="60,10 112,104 8,104" fill="#fff" stroke="#d21f26" stroke-width="11" stroke-linejoin="round"/>${inner}</svg>`;
+}
+function circleSVG(inner, bg){
+  return `<svg viewBox="0 0 120 120" role="img"><circle cx="60" cy="60" r="54" fill="${bg}" stroke="#d21f26" stroke-width="10"/>${inner}</svg>`;
+}
+function car(x,y,color){
+  return `<g transform="translate(${x},${y})">
+    <rect x="0" y="8" width="40" height="14" rx="4" fill="${color}"/>
+    <path d="M9 8 L14 -2 L27 -2 L32 8 Z" fill="${color}"/>
+    <circle cx="10" cy="23" r="4" fill="#1b1b1b"/><circle cx="30" cy="23" r="4" fill="#1b1b1b"/>
+  </g>`;
+}
+const SIGNS = {
+  bump: () => warnSVG(`<path d="M30 90 H42 M78 90 H90" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+      <path d="M42 90 q18 -30 36 0" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+
+  stop: () => `<svg viewBox="0 0 120 120" role="img">
+      <polygon points="110,39 81,10 39,10 10,39 10,81 39,110 81,110 110,81" fill="#d21f26" stroke="#fff" stroke-width="6"/>
+      <text x="60" y="74" text-anchor="middle" font-size="34" font-weight="800" fill="#fff"
+        font-family="-apple-system,'SF Arabic',Tahoma,sans-serif">قف</text></svg>`,
+
+  arrow: () => `<svg viewBox="0 0 120 120" role="img">
+      <circle cx="60" cy="60" r="54" fill="#0b5fbe" stroke="#fff" stroke-width="6"/>
+      <rect x="53" y="44" width="14" height="36" fill="#fff"/>
+      <polygon points="60,22 84,52 36,52" fill="#fff"/></svg>`,
+
+  curve: () => warnSVG(`<path d="M52 92 C52 66 62 55 79 49" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+      <polygon points="88,44 66,40 76,61" fill="#111"/>`),
+
+  giveway: () => `<svg viewBox="0 0 120 120" role="img">
+      <polygon points="60,110 8,20 112,20" fill="#fff" stroke="#d21f26" stroke-width="11" stroke-linejoin="round"/></svg>`,
+
+  noentry: () => `<svg viewBox="0 0 120 120" role="img">
+      <circle cx="60" cy="60" r="54" fill="#d21f26"/>
+      <rect x="20" y="51" width="80" height="18" rx="3" fill="#fff"/></svg>`,
+
+  ped: () => warnSVG(`<circle cx="60" cy="38" r="6.5" fill="#111"/>
+      <path d="M60 46 L57 66" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+      <path d="M60 50 L72 56 M59 50 L47 44" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+      <path d="M57 66 L47 86 M57 66 L68 84" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+      <path d="M26 94 H52 M58 94 H84 M26 84 H52 M58 84 H84" stroke="#111" stroke-width="4" stroke-linecap="round"/>`),
+
+  speed60: () => `<svg viewBox="0 0 120 120" role="img">
+      <circle cx="60" cy="60" r="54" fill="#fff" stroke="#d21f26" stroke-width="11"/>
+      <text x="60" y="77" text-anchor="middle" font-size="44" font-weight="800" fill="#111"
+        font-family="-apple-system,'SF Arabic',Tahoma,sans-serif">٦٠</text></svg>`,
+
+  noovertake: () => circleSVG(`${car(8,48,'#d21f26')}${car(60,68,'#1b1b1b')}`, '#fff'),
+
+  sideroad: () => warnSVG(`<path d="M60 96 V42" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+      <path d="M60 64 H92" stroke="#111" stroke-width="7" stroke-linecap="round"/>`),
+
+  nostop: () => `<svg viewBox="0 0 120 120" role="img">
+      <circle cx="60" cy="60" r="54" fill="#0b5fbe" stroke="#d21f26" stroke-width="11"/>
+      <path d="M28 28 L92 92 M92 28 L28 92" stroke="#d21f26" stroke-width="11" stroke-linecap="round"/></svg>`,
+
+  parking: () => `<svg viewBox="0 0 120 120" role="img">
+      <rect x="10" y="10" width="100" height="100" rx="14" fill="#0b5fbe"/>
+      <text x="60" y="86" text-anchor="middle" font-size="68" font-weight="800" fill="#fff"
+        font-family="-apple-system,Tahoma,Arial,sans-serif">P</text></svg>`,
+
+  level: () => warnSVG(`<path d="M30 58 H90 M30 76 H90" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+      <path d="M40 50 V86 M60 50 V86 M80 50 V86" stroke="#111" stroke-width="6" stroke-linecap="round"/>`),
+
+  nouturn: () => `<svg viewBox="0 0 120 120" role="img">
+      <circle cx="60" cy="60" r="54" fill="#fff" stroke="#d21f26" stroke-width="11"/>
+      <path d="M76 80 V56 A16 16 0 0 0 44 56 V72" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+      <polygon points="44,90 31,68 57,68" fill="#111"/>
+      <path d="M26 94 L94 26" stroke="#d21f26" stroke-width="11" stroke-linecap="round"/></svg>`,
+
+  roundabout: () => {
+    let arrows = '';
+    for (let k = 0; k < 3; k++){
+      const a = (k * 120 - 90) * Math.PI / 180;
+      const x = 60 + 27 * Math.cos(a), y = 60 + 27 * Math.sin(a);
+      const deg = k * 120 - 90;
+      arrows += `<polygon points="0,-11 9,9 -9,9" fill="#fff" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${deg})"/>`;
+    }
+    return `<svg viewBox="0 0 120 120" role="img">
+      <circle cx="60" cy="60" r="54" fill="#0b5fbe" stroke="#fff" stroke-width="6"/>
+      <circle cx="60" cy="60" r="27" fill="none" stroke="#fff" stroke-width="8"/>
+      ${arrows}</svg>`;
+  }
+};
+const sign = k => (SIGNS[k] ? SIGNS[k]() : '');
+
+/* ================= أدوات ================= */
+const $ = id => document.getElementById(id);
+const MODEL_NAMES = { 'أ':'أ', 'ب':'ب', 'ج':'ج', 'د':'د', 'ه':'هـ' };
+const ORDER = ['أ','ب','ج','د','ه'];
+function buzz(ms){ try{ if (navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+function show(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === name));
+  window.scrollTo(0,0);
+}
+
+/* ================= أفضل نتيجة ================= */
+const STORE = 'trafficExamBest_v1';
+function getBest(){
+  try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ return {}; }
+}
+function setBest(model, score){
+  try {
+    const b = getBest();
+    if (!(model in b) || score > b[model]) { b[model] = score; localStorage.setItem(STORE, JSON.stringify(b)); }
+  } catch(e){}
+}
+
+/* ================= الشاشة الرئيسية ================= */
+function renderHome(){
+  const best = getBest();
+  const box = $('models');
+  box.innerHTML = ORDER.map(m => {
+    const b = best[m];
+    const line = (b === undefined)
+      ? '<div class="best none">لسه ما جربته</div>'
+      : `<div class="best">أفضل نتيجة ${ar(b)}/١٢</div>`;
+    return `<div class="model" data-m="${m}">
+      <div class="ltr">${MODEL_NAMES[m]}</div>
+      <div class="nm">نموذج ${MODEL_NAMES[m]}</div>${line}</div>`;
+  }).join('') + `<button class="wide" id="randomBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="#fff"/><circle cx="15.5" cy="15.5" r="1.4" fill="#fff"/><circle cx="12" cy="12" r="1.4" fill="#fff"/></svg> نموذج عشوائي</button>`;
+
+  box.querySelectorAll('.model').forEach(el => {
+    el.addEventListener('click', () => startModel(el.dataset.m));
+  });
+  $('randomBtn').addEventListener('click', () => {
+    startModel(ORDER[Math.floor(Math.random() * ORDER.length)]);
+  });
+}
+
+/* ================= حالة الامتحان ================= */
+let S = null, TID = null;
+
+function startModel(letter){
+  const qs = DATA.filter(q => q.m === letter);
+  S = { model: letter, qs, idx: 0, ans: new Array(qs.length).fill(null),
+        qLeft: Q_SEC, totalLeft: TOTAL_SEC, last: Date.now(), done: false, endReason: '' };
+  $('modelPill').textContent = 'نموذج ' + MODEL_NAMES[letter];
+  show('exam');
+  renderQuestion();
+  if (TID) clearInterval(TID);
+  S.last = Date.now();
+  TID = setInterval(tick, 200);
+}
+
+function renderQuestion(){
+  const q = S.qs[S.idx];
+  $('qprog').textContent = `سؤال ${ar(S.idx + 1)} من ${ar(S.qs.length)}`;
+  $('catChip').textContent = q.cat;
+  $('signWrap').innerHTML = q.s ? sign(q.s) : '';
+  $('qtext').textContent = q.q;
+  $('opts').innerHTML = q.opts.map((o,i) =>
+    `<button class="opt${S.ans[S.idx] === i ? ' sel' : ''}" data-i="${i}">
+       <span class="lbl">${o.l}</span><span class="txt">${o.t}</span></button>`).join('');
+  $('opts').querySelectorAll('.opt').forEach(b => {
+    b.addEventListener('click', () => choose(+b.dataset.i));
+  });
+  $('nextBtn').textContent = (S.idx === S.qs.length - 1) ? 'خلّص وسلّم' : 'التالي';
+  updateBars();
+}
+
+function choose(i){
+  if (!S || S.done) return;
+  S.ans[S.idx] = i;
+  buzz(8);
+  $('opts').querySelectorAll('.opt').forEach((b,k) => b.classList.toggle('sel', k === i));
+}
+
+function nextQuestion(){
+  if (!S || S.done) return;
+  if (S.idx === S.qs.length - 1) { finish('done'); return; }
+  S.idx++; S.qLeft = Q_SEC;
+  renderQuestion();
+}
+
+function updateBars(){
+  const pct = Math.max(0, Math.min(1, S.qLeft / Q_SEC));
+  $('qBar').style.width = (pct * 100).toFixed(1) + '%';
+  const t = $('qTrack');
+  t.classList.toggle('warn', S.qLeft <= 10 && S.qLeft > 5);
+  t.classList.toggle('danger', S.qLeft <= 5);
+  const total = Math.max(0, Math.ceil(S.totalLeft));
+  const mm = Math.floor(total / 60), ss = total % 60;
+  $('totalTime').textContent = `${ar(mm)}:${ar(String(ss).padStart(2,'0'))}`;
+  $('totalTime').classList.toggle('low', total <= 60);
+  const qs = Math.max(0, Math.ceil(S.qLeft));
+  $('qHint').textContent = (S.ans[S.idx] === null)
+    ? `فاضل ${ar(qs)} ثانية للسؤال`
+    : `فاضل ${ar(qs)} ث — تقدر تغيّر إجابتك`;
+}
+
+function tick(){
+  if (!S || S.done) return;
+  const now = Date.now();
+  const dt = (now - S.last) / 1000;
+  S.last = now;
+  S.totalLeft -= dt;
+  S.qLeft -= dt;
+  if (S.totalLeft <= 0) { S.totalLeft = 0; updateBars(); finish('total'); return; }
+  if (S.qLeft <= 0) {
+    buzz(30);
+    if (S.idx === S.qs.length - 1) { finish('question'); return; }
+    S.idx++; S.qLeft = Q_SEC;
+    renderQuestion();
+    return;
+  }
+  updateBars();
+}
+
+/* ================= النتيجة ================= */
+function finish(reason){
+  if (!S || S.done) return;
+  S.done = true; S.endReason = reason;
+  if (TID) { clearInterval(TID); TID = null; }
+  let right = 0, wrong = 0, blank = 0;
+  S.qs.forEach((q,i) => {
+    const a = S.ans[i];
+    if (a === null) blank++;
+    else if (q.opts[a].l === q.a) right++;
+    else wrong++;
+  });
+  S.right = right; S.wrong = wrong; S.blank = blank;
+  setBest(S.model, right);
+  renderResult();
+  show('result');
+  buzz(right >= PASS ? [18,60,18] : 40);
+}
+
+function renderResult(){
+  const score = S.right, total = S.qs.length;
+  $('scoreNum').textContent = ar(score);
+  $('resModel').textContent = 'نموذج ' + MODEL_NAMES[S.model];
+  const arc = $('ringArc');
+  const C = 402;
+  arc.style.transition = 'stroke-dashoffset .9s ease';
+  arc.setAttribute('stroke-dashoffset', String(C));
+  requestAnimationFrame(() => arc.setAttribute('stroke-dashoffset', String(C * (1 - score / total))));
+  arc.setAttribute('stroke', score >= PASS ? '#137a4a' : (score >= 8 ? '#c47c00' : '#c02626'));
+
+  const v = $('verdict');
+  v.textContent = score >= PASS ? 'ناجح' : 'مش ناجح';
+  v.className = 'verdict ' + (score >= PASS ? 'ok' : 'bad');
+
+  let msg;
+  if (score === total) msg = 'كامل! جاهز للامتحان.';
+  else if (score === total - 1) msg = 'قريب جدًا. راجع الغلطة الوحيدة وأعد النموذج.';
+  else if (score === PASS) msg = 'ناجح بالحد الأدنى — راجع القسم اللي غلطت فيه.';
+  else if (score >= 8) msg = 'قريب. راجع الإشارات والمانع، وأعد النموذج تاني.';
+  else msg = 'ارجع للدليل وقسم القواعد قبل ما تحل نماذج تانية.';
+  if (S.endReason === 'total') msg = 'الوقت خلص (٦ دقايق). ' + msg;
+  else if (S.endReason === 'question') msg = 'وقت آخر سؤال خلص. ' + msg;
+  $('verdictMsg').textContent = msg;
+
+  $('nRight').textContent = ar(S.right);
+  $('nWrong').textContent = ar(S.wrong);
+  $('nBlank').textContent = ar(S.blank);
+
+  renderReview(false);
+  $('toggleAll').textContent = 'اعرض كل الأسئلة';
+  $('toggleAll').dataset.all = '0';
+  $('resultFoot').textContent = 'النموذج ده اتصحح تلقائيًا. الإجابات والسبب من مفتاح إجابات الملف.';
+}
+
+function reviewItem(q, i){
+  const a = S.ans[i];
+  const yours = a === null ? 'مفيش إجابة (الوقت خلص)' : `${q.opts[a].l} — ${q.opts[a].t}`;
+  const rightOpt = q.opts.find(o => o.l === q.a);
+  const correct = a !== null && q.opts[a].l === q.a;
+  const cls = correct ? 'rev ok' : (a === null ? 'rev blank' : 'rev');
+  return `<div class="${cls}">
+    <div class="top"><span class="num">${ar(i+1)}</span><span>${q.cat}</span></div>
+    <p class="qq">${q.q}</p>
+    ${q.s ? `<div class="signwrap">${sign(q.s)}</div>` : ''}
+    <div class="line ${correct ? 'right' : 'you'}"><b>${correct ? 'إجابتك (صح):' : 'إجابتك:'}</b> <span>${yours}</span></div>
+    ${correct ? '' : `<div class="line right"><b>الصح:</b> <span>${rightOpt.l} — ${rightOpt.t}</span></div>`}
+    <div class="why">${q.why}</div>
+  </div>`;
+}
+
+function renderReview(all){
+  const items = S.qs.map((q,i) => ({q,i}))
+    .filter(o => all || S.ans[o.i] === null || o.q.opts[S.ans[o.i]].l !== o.q.a);
+  $('revTitle').textContent = all ? 'كل أسئلة النموذج' : `مراجعة الغلط (${ar(items.length)})`;
+  if (!items.length){
+    $('review').innerHTML = `<div class="rev ok"><p class="qq" style="margin:0">مفيش ولا غلطة. النموذج كامل.</p></div>`;
+    return;
+  }
+  $('review').innerHTML = items.map(o => reviewItem(o.q, o.i)).join('');
+}
+
+/* ================= ربط الأزرار ================= */
+$('nextBtn').addEventListener('click', nextQuestion);
+$('quitBtn').addEventListener('click', () => {
+  if (!S || S.done) { renderHome(); show('home'); return; }
+  if (!confirm('تسيب النموذج وترجع للرئيسية؟ الإجابات هتضيع.')) return;
+  if (TID){ clearInterval(TID); TID = null; }
+  S.done = true;
+  renderHome(); show('home');
+});
+$('againBtn').addEventListener('click', () => startModel(S.model));
+$('homeBtn').addEventListener('click', () => { if (TID){ clearInterval(TID); TID = null; } renderHome(); show('home'); });
+$('toggleAll').addEventListener('click', () => {
+  const all = $('toggleAll').dataset.all === '1';
+  $('toggleAll').dataset.all = all ? '0' : '1';
+  $('toggleAll').textContent = all ? 'اعرض كل الأسئلة' : 'اعرض الغلط بس';
+  renderReview(!all);
+});
+document.addEventListener('keydown', e => {
+  if (!$('exam').classList.contains('on') || !S || S.done) return;
+  if (e.key >= '1' && e.key <= '4') choose(+e.key - 1);
+  if (e.key === 'Enter' || e.key === 'ArrowLeft') nextQuestion();
+});
+
+renderHome();
+</script>
+</body>
+</html>
